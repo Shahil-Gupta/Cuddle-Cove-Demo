@@ -1,0 +1,13 @@
+{
+  "name": "mylove-music-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "setup": "node setup-ytdlp.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
