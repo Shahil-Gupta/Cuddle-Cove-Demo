@@ -2,68 +2,59 @@
 
 ## 1. System Architecture & Tech Stack
 
-```
+```text
 +-------------------------------------------------------------------+
 |                        React Native App                           |
 |  +-------------------------------------------------------------+  |
-|  |             React Navigation 6 (Typed Navigation)           |  |
+|  |             React Navigation 7 (Typed Navigation)           |  |
 |  +-------------------------------------------------------------+  |
-|  |  HomeScreen | NoteScreen | GameScreen | MusicScreen | ...  |  |
+|  |  HomeScreen | NoteScreen | GameScreen | QuizScreen | Music  |  |
 |  +-------------------------------------------------------------+  |
-|  | Context: MusicPlayerContext | State: Hooks & Component State|  |
+|  | Context: MusicPlayerContext | TypographyContext | ThemeCtx  |  |
 |  +-------------------------------------------------------------+  |
-|  | Game AI Logic: Minimax (TicTacToe) | Sudoku Solver Engine   |  |
+|  | Engines: Minimax AI | Sudoku | Match-3 | WordSearch | RichTxt| |
 |  +-------------------------------------------------------------+  |
-|  | Native Modules: AudioRecorderPlayer | Android Widget        |  |
+|  | Native Kotlin: ApkInstaller | CoupleNotification | Widgets  |  |
 +-------------------------------------------------------------------+
                                   |
-                                  v
-+-------------------------------------------------------------------+
-|                    Firebase Services & APIs                       |
-|  +---------------------+  +-----------------+  +---------------+  |
-|  | Firestore Database  |  | Firebase Storage|  | JioSaavn API  |  |
-|  | (Offline Persistent)|  | (Audio & Media) |  | Stream Engine |  |
-|  +---------------------+  +-----------------+  +---------------+  |
-+-------------------------------------------------------------------+
+                  +---------------+---------------+
+                  v                               v
++-----------------------------------+   +---------------------------+
+|         Firebase Services         |   |       music-server        |
+|  Firestore (Offline Persistence)  |   |  Node.js + yt-dlp Docker  |
+|  Firebase Storage                 |   |  HTTP Range Streaming     |
++-----------------------------------+   +---------------------------+
 ```
 
-## 2. Directory Structure
+## 2. Public Demo Directory Structure
 
-```
-myLove/
-├── __tests__/                     # Jest unit test suites (aiLogic, sudokuLogic)
-├── android/                       # Native Android project & Gradle configuration
-├── docs/                          # Project documentation files
+```text
+Cuddle-Cove-Demo/
+├── __tests__/                     # 9 Jest unit test suites (116 tests)
+├── android/
+│   ├── app/google-services.json.example
+│   └── keystore.properties.example
+├── docs/                          # Plan, features, architecture, and 4 PNG screenshots
+├── music-server/                  # Zero-dependency Node.js + yt-dlp Docker server
 ├── src/
-│   ├── app/                       # Navigation configuration (AppNavigator.tsx)
-│   ├── assets/                    # Compressed images, icons, theme wallpapers
-│   ├── components/                # Reusable UI components (PartnerProfileCard, TodoBadge, PlayerOverlay)
-│   ├── context/                   # Global React Contexts (MusicPlayerContext)
-│   ├── data/                      # Static assets & data models
-│   ├── screens/                   # Screen components & sub-component modules
-│   │   ├── DashboardScreen/       # Modularized Dashboard components
-│   │   ├── GameScreen/            # Mini-games (TicTacToe, Sudoku, RPS, TruthOrDare, WordSearch)
-│   │   ├── HomeScreen/            # Home screen & Theme Picker Modal
-│   │   ├── TogetherScreen/        # Our Story, Anniversary countdown & Memory gallery
-│   │   ├── MusicScreen.tsx        # Soundtrack manager
-│   │   ├── NoteScreen.tsx         # "Just Us" secret chat
-│   │   └── TodoListScreen.tsx     # Shared plans & tasks
-│   ├── theme/                     # Theme color constants (gameTheme, togetherTheme)
-│   ├── types/                     # TypeScript definitions (RootStackParamList, navigation.ts)
-│   ├── utils/                     # Identity system, responsive scaling, Sudoku logic
-│   └── widgets/                   # Native Android Widget templates
-├── App.tsx                        # Application entry point & Provider wrapper
-└── package.json                   # Dependencies & project scripts
+│   ├── config/                    # Sanitized environment config (env.ts)
+│   ├── constants/                 # Typography tokens, text styles, and storage keys
+│   ├── screens/GameScreen/
+│   │   ├── games/TogetherCandy/   # Pure TypeScript Match-3 engine & levels
+│   │   └── services/              # Minimax AI (aiLogic.ts) & Word Search generator
+│   ├── services/                  # Quiz matching & Firestore transaction logic
+│   ├── types/                     # Navigation & quiz TypeScript definitions
+│   └── utils/                     # Sudoku solver, rich-text merger, date & OTA updater
+├── .env.example                   # Placeholder environment variables
+├── package.json
+└── README.md
 ```
 
 ## 3. Strongly-Typed Navigation Model
-- Defined in [`src/types/navigation.ts`](file:///C:/myLove/myLove/src/types/navigation.ts).
-- `RootStackParamList` enforces strict type safety for route navigation parameters:
-  - `TicTacToe`: `{ playerId?: string; playerName?: string; isCpuMode?: boolean }`
-  - `note`: `{ currentUserId?: string; otherUserId?: string; initialMessage?: string }`
-  - `Sudoku`, `RockPaperScissors`, `TruthOrDare`, `WordSearch`: `{ playerId?: string; playerName?: string }`
+- Defined in [`src/types/navigation.ts`](../src/types/navigation.ts).
+- `RootStackParamList` enforces strict compile-time safety for route parameters across screens (`TicTacToe`, `Sudoku`, `RockPaperScissors`, `TruthOrDare`, `WordSearch`, `TogetherCandy`, `OurLittleWorld`, `QuizLobby`, `note`, `Together`, `Music`, and `Dashboard`).
 
 ## 4. State Management & Data Sync
-- **Global Music Context:** `MusicPlayerContext` manages active track state, playback status, playback queue, and background player overlay.
-- **Real-Time Database Sync:** `roomService.ts` and `identity.ts` use Firebase Firestore `onSnapshot` listeners to synchronize game moves, chat messages, and partner profiles in real time.
-- **Offline Persistence:** Firestore offline cache enabled with `cacheSizeBytes: firestore.CACHE_SIZE_UNLIMITED`.
+- **Global Contexts:** `MusicPlayerContext` manages active playback state, queues, and the persistent floating mini-player; `ThemeContext` and `TypographyContext` manage dynamic wallpapers and custom font preferences.
+- **Real-Time Database Sync:** Services use Firebase Firestore `onSnapshot` listeners and transactions to synchronize partner profiles, quiz sessions, game moves, and chat messages.
+- **Offline Persistence:** Firestore offline cache is configured with unlimited cache size for seamless offline reads and automatic sync upon reconnect.
