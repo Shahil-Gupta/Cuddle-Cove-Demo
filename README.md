@@ -59,11 +59,9 @@
 
 ## Screenshots
 
-> Place screenshots in `docs/screenshots/` to display them here:
->
-> | Home Dashboard | Our Story Diary | Mini-Games | Music Player |
-> | :---: | :---: | :---: | :---: |
-> | `docs/screenshots/home.png` | `docs/screenshots/together.png` | `docs/screenshots/games.png` | `docs/screenshots/music.png` |
+| Home Dashboard | Our Story Diary | Mini-Games Hub | Music Player |
+| :---: | :---: | :---: | :---: |
+| <img src="./docs/screenshots/home.png" width="210" alt="Home Dashboard" /> | <img src="./docs/screenshots/together.png" width="210" alt="Our Story Diary" /> | <img src="./docs/screenshots/games.png" width="210" alt="Mini-Games Hub" /> | <img src="./docs/screenshots/music.png" width="210" alt="Music Player" /> |
 
 ---
 
